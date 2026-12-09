@@ -1,11 +1,16 @@
 package com.example.pertemuan3.project
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import com.example.pertemuan3.R
 
 class ProductDetailActivity : AppCompatActivity() {
@@ -13,8 +18,18 @@ class ProductDetailActivity : AppCompatActivity() {
     private var quantity = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_product_detail)
+
+        val headerView: View = findViewById(R.id.productDetailHeader)
+        val bottomAction: View = findViewById(R.id.bottomActionLayout)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.productDetailRoot)) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            headerView.updatePadding(top = systemBars.top + 10)
+            bottomAction.updatePadding(bottom = systemBars.bottom + 12)
+            insets
+        }
 
         val btnBack: ImageView = findViewById(R.id.btnBack)
         val btnShare: ImageView = findViewById(R.id.btnShare)

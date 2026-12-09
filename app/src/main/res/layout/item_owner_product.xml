@@ -109,6 +109,36 @@
         android:orientation="horizontal">
 
         <LinearLayout
+            android:id="@+id/btnQrProduct"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_badge_green"
+            android:foreground="?attr/selectableItemBackground"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:layout_marginEnd="4dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:src="@drawable/ic_qr_code"
+                app:tint="@color/simaju_green"
+                android:layout_marginEnd="5dp"
+                android:contentDescription="QR Code" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="QR"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/simaju_green" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/btnEditProduct"
             android:layout_width="0dp"
             android:layout_height="38dp"
@@ -119,14 +149,14 @@
             android:gravity="center"
             android:clickable="true"
             android:focusable="true"
-            android:layout_marginEnd="6dp">
+            android:layout_marginHorizontal="4dp">
 
             <ImageView
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:src="@drawable/ic_edit"
                 app:tint="@color/simaju_text_primary"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="5dp"
                 android:contentDescription="Edit" />
 
             <TextView
@@ -149,14 +179,14 @@
             android:gravity="center"
             android:clickable="true"
             android:focusable="true"
-            android:layout_marginStart="6dp">
+            android:layout_marginStart="4dp">
 
             <ImageView
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:src="@drawable/ic_delete"
                 app:tint="@color/merah_tua"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="5dp"
                 android:contentDescription="Hapus" />
 
             <TextView

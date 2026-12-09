@@ -5,12 +5,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.pertemuan3.R
 import com.example.pertemuan3.service.SupabaseService
+import com.journeyapps.barcodescanner.ScanContract
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 
@@ -18,6 +20,14 @@ class CatalogTabFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private val productList = mutableListOf<ProductModel>()
     private lateinit var productAdapter: ProductAdapter
+
+    private val qrScannerLauncher = registerForActivityResult(ScanContract()) { result ->
+        if (result.contents != null) {
+            ProductQrHelper.handleScannedContent(this, result.contents, productList)
+        } else if (isAdded) {
+            Toast.makeText(requireContext(), "Scan QR dibatalkan", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -30,6 +40,11 @@ class CatalogTabFragment : Fragment() {
 
         productAdapter = ProductAdapter(productList)
         recyclerView.adapter = productAdapter
+
+        val btnScanQr: View = view.findViewById(R.id.btnScanQrCatalog)
+        btnScanQr.setOnClickListener {
+            qrScannerLauncher.launch(ProductQrHelper.buildScanOptions())
+        }
 
         loadProductsFromSupabase()
 

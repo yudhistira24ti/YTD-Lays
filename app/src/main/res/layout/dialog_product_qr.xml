@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_tab_selected"
+    android:padding="20dp">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="QR Code Produk"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/simaju_green" />
+
+        <ImageView
+            android:id="@+id/btnCloseQrDialog"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="4dp"
+            android:src="@drawable/ic_close"
+            app:tint="@color/simaju_text_secondary"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Tutup" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/simaju_green"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:id="@+id/tvQrProductName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="Madu HPAI"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:textColor="@color/simaju_text_primary"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:id="@+id/tvQrProductInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="Herbal • Rp 75.000"
+        android:textSize="13sp"
+        android:textColor="@color/simaju_text_secondary"
+        android:layout_marginBottom="16dp" />
+
+    <!-- White QR Container so scanner always reads clearly even in dark mode -->
+    <FrameLayout
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_gravity="center"
+        android:background="#FFFFFF"
+        android:padding="12dp"
+        android:layout_marginBottom="14dp">
+
+        <ImageView
+            android:id="@+id/ivProductQrCode"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="QR Code Produk" />
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="Pelanggan dapat memindai QR Code ini dari menu Beranda atau Katalog untuk langsung melihat detail produk."
+        android:textSize="12sp"
+        android:textColor="@color/simaju_text_secondary"
+        android:layout_marginBottom="18dp" />
+
+    <Button
+        android:id="@+id/btnCloseQrBottom"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:minHeight="46dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:background="@drawable/bg_primary_button"
+        app:backgroundTint="@null"
+        android:text="Tutup"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textAllCaps="false" />
+
+</LinearLayout>

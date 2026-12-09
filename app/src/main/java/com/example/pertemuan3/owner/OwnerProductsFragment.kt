@@ -1,8 +1,10 @@
 package com.example.pertemuan3.owner
 
+import android.Manifest
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
@@ -22,13 +24,17 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.pertemuan3.R
 import com.example.pertemuan3.service.SupabaseService
+import com.google.zxing.BarcodeFormat
+import com.journeyapps.barcodescanner.BarcodeEncoder
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -58,8 +64,33 @@ class OwnerProductsFragment : Fragment() {
     private var currentQuery: String = ""
 
     private var activeImageUri: Uri? = null
+    private var pendingCameraUri: Uri? = null
     private var dialogPreviewImageView: ImageView? = null
     private var dialogFileNameTextView: TextView? = null
+
+    private val cameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                launchCameraCapture()
+            } else if (isAdded) {
+                Toast.makeText(requireContext(), "Izin kamera diperlukan untuk mengambil foto produk", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private val takePictureLauncher =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            val capturedUri = pendingCameraUri
+            if (success && capturedUri != null && isAdded) {
+                activeImageUri = capturedUri
+                dialogFileNameTextView?.text = "Foto dari Kamera"
+                dialogPreviewImageView?.let { preview ->
+                    preview.imageTintList = null
+                    preview.scaleType = ImageView.ScaleType.CENTER_CROP
+                    preview.setImageURI(capturedUri)
+                }
+                Toast.makeText(requireContext(), "Foto produk berhasil diambil!", Toast.LENGTH_SHORT).show()
+            }
+        }
 
     private val pickImageLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -145,6 +176,7 @@ class OwnerProductsFragment : Fragment() {
         val etStock: EditText = dialogView.findViewById(R.id.etDialogProductStock)
         val ivPreview: ImageView = dialogView.findViewById(R.id.ivDialogProductPreview)
         val tvFileName: TextView = dialogView.findViewById(R.id.tvDialogSelectedFileName)
+        val btnTakePhoto: Button = dialogView.findViewById(R.id.btnDialogTakePhoto)
         val btnPickImage: Button = dialogView.findViewById(R.id.btnDialogPickImage)
         val btnCancel: Button = dialogView.findViewById(R.id.btnDialogProductCancel)
         val btnSubmit: Button = dialogView.findViewById(R.id.btnDialogProductSubmit)
@@ -179,6 +211,14 @@ class OwnerProductsFragment : Fragment() {
         } else {
             tvTitle.text = "Tambah Produk Baru"
             btnSubmit.text = "Tambah"
+        }
+
+        btnTakePhoto.setOnClickListener {
+            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                launchCameraCapture()
+            } else {
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
         }
 
         btnPickImage.setOnClickListener {
@@ -436,6 +476,7 @@ class OwnerProductsFragment : Fragment() {
             val tvCategory: TextView = card.findViewById(R.id.tvOwnerProductCategory)
             val tvPrice: TextView = card.findViewById(R.id.tvOwnerProductPrice)
             val tvStock: TextView = card.findViewById(R.id.tvOwnerProductStock)
+            val btnQr: View = card.findViewById(R.id.btnQrProduct)
             val btnEdit: View = card.findViewById(R.id.btnEditProduct)
             val btnDelete: View = card.findViewById(R.id.btnDeleteProduct)
 
@@ -463,11 +504,70 @@ class OwnerProductsFragment : Fragment() {
 
             bindCardThumbnail(ivThumb, item.imageUri)
 
+            btnQr.setOnClickListener { showProductQrDialog(item) }
             btnEdit.setOnClickListener { showProductDialog(editingItem = item) }
             btnDelete.setOnClickListener { confirmDeleteProduct(item) }
 
             containerOwnerProducts.addView(card)
         }
+    }
+
+    private fun launchCameraCapture() {
+        try {
+            val photoDir = File(requireContext().filesDir, "product_photos").apply { mkdirs() }
+            val photoFile = File(photoDir, "produk_${System.currentTimeMillis()}.jpg")
+            val uri = FileProvider.getUriForFile(
+                requireContext(),
+                "${requireContext().packageName}.fileprovider",
+                photoFile
+            )
+            pendingCameraUri = uri
+            takePictureLauncher.launch(uri)
+        } catch (e: Exception) {
+            Log.e("OwnerProducts", "Gagal membuka kamera", e)
+            Toast.makeText(requireContext(), "Gagal membuka kamera: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showProductQrDialog(item: ProductItem) {
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_product_qr, null)
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        val tvName: TextView = dialogView.findViewById(R.id.tvQrProductName)
+        val tvInfo: TextView = dialogView.findViewById(R.id.tvQrProductInfo)
+        val ivQr: ImageView = dialogView.findViewById(R.id.ivProductQrCode)
+        val btnCloseTop: View = dialogView.findViewById(R.id.btnCloseQrDialog)
+        val btnCloseBottom: Button = dialogView.findViewById(R.id.btnCloseQrBottom)
+
+        tvName.text = item.name
+        tvInfo.text = "${item.category} • ${formatRupiah(item.price)}"
+
+        try {
+            val qrPayload = JSONObject().apply {
+                put("app", "simaju")
+                put("name", item.name)
+                put("category", item.category)
+                put("price", formatRupiah(item.price))
+                put("stock", item.stock)
+            }.toString()
+            val bitmap = BarcodeEncoder().encodeBitmap(qrPayload, BarcodeFormat.QR_CODE, 600, 600)
+            ivQr.setImageBitmap(bitmap)
+        } catch (e: Exception) {
+            Log.e("OwnerProducts", "Gagal membuat QR Code", e)
+            Toast.makeText(requireContext(), "Gagal membuat QR Code", Toast.LENGTH_SHORT).show()
+        }
+
+        btnCloseTop.setOnClickListener { dialog.dismiss() }
+        btnCloseBottom.setOnClickListener { dialog.dismiss() }
+
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.90f).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
     }
 
     private fun bindPreviewImage(imageView: ImageView, labelView: TextView, uri: Uri) {
