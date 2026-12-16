@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_tab_selected"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:layout_marginBottom="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+
+        <TextView
+            android:id="@+id/tvOrderItemName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Madu HPAI"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/simaju_text_primary"
+            android:layout_marginEnd="8dp" />
+
+        <TextView
+            android:id="@+id/tvOrderStatusBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_badge_orange"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:text="PENDING"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/simaju_orange_text" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvOrderCustomer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="customer@email.com"
+        android:textSize="12sp"
+        android:textColor="@color/simaju_text_secondary"
+        android:layout_marginBottom="4dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/tvOrderQtyAndDate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Qty: 1"
+            android:textSize="12sp"
+            android:textColor="@color/simaju_text_secondary" />
+
+        <TextView
+            android:id="@+id/tvOrderTotalPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Rp 85.000"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/simaju_green" />
+    </LinearLayout>
+
+    <!-- Owner action row (hidden for customer) -->
+    <LinearLayout
+        android:id="@+id/layoutOwnerOrderActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:layout_marginTop="10dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/btnOrderActionSecondary"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:background="@drawable/bg_badge_danger"
+            android:text="Batalkan"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="@color/merah_tua"
+            android:textAllCaps="false"
+            android:paddingHorizontal="12dp"
+            android:layout_marginEnd="8dp" />
+
+        <Button
+            android:id="@+id/btnOrderActionPrimary"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minHeight="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:background="@drawable/bg_primary_button"
+            android:text="Proses"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:textAllCaps="false"
+            android:paddingHorizontal="14dp" />
+    </LinearLayout>
+
+</LinearLayout>

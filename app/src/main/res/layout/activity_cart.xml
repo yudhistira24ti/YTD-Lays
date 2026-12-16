@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F5F5"
+    android:background="@color/simaju_page_bg"
     tools:context=".project.CartActivity">
 
     <androidx.appcompat.widget.Toolbar
@@ -16,13 +16,10 @@
         app:title="Keranjang"
         app:titleTextColor="@color/white" />
 
-    <TextView
+    <FrameLayout
+        android:id="@+id/cartFragmentContainer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:text="ini halaman Keranjang"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="@color/simaju_text_primary" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
 </LinearLayout>

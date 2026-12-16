@@ -27,7 +27,15 @@
             android:text="Ringkasan performa toko hari ini"
             android:textSize="13sp"
             android:textColor="@color/simaju_text_secondary"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="12dp" />
+
+        <ProgressBar
+            android:id="@+id/pbDashboardLoading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
+            android:visibility="gone" />
 
         <!-- Stats Cards Row -->
         <LinearLayout
@@ -117,7 +125,7 @@
             android:background="@drawable/bg_tab_selected"
             android:orientation="vertical"
             android:padding="16dp"
-            android:layout_marginBottom="20dp">
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -143,6 +151,117 @@
                 android:text="Dari transaksi selesai"
                 android:textSize="11sp"
                 android:textColor="@color/simaju_text_secondary" />
+        </LinearLayout>
+
+        <!-- Extra Real-time Summary Row: Hari Ini, Pending, Produk, Stok Menipis -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="20dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tab_selected"
+                android:orientation="vertical"
+                android:padding="10dp"
+                android:layout_marginEnd="6dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hari ini"
+                    android:textSize="11sp"
+                    android:textColor="@color/simaju_text_secondary" />
+
+                <TextView
+                    android:id="@+id/tvTodayOrdersCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/simaju_text_primary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tab_selected"
+                android:orientation="vertical"
+                android:padding="10dp"
+                android:layout_marginEnd="6dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pending"
+                    android:textSize="11sp"
+                    android:textColor="@color/simaju_text_secondary" />
+
+                <TextView
+                    android:id="@+id/tvPendingOrdersCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/simaju_orange_text" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tab_selected"
+                android:orientation="vertical"
+                android:padding="10dp"
+                android:layout_marginEnd="6dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Produk"
+                    android:textSize="11sp"
+                    android:textColor="@color/simaju_text_secondary" />
+
+                <TextView
+                    android:id="@+id/tvTotalProductsCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/simaju_green" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tab_selected"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Stok &lt; 5"
+                    android:textSize="11sp"
+                    android:textColor="@color/simaju_text_secondary" />
+
+                <TextView
+                    android:id="@+id/tvLowStockProductsCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/merah_tua" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Informasi Toko -->
@@ -177,6 +296,7 @@
                     android:textColor="@color/simaju_text_secondary" />
 
                 <TextView
+                    android:id="@+id/tvDashboardStoreName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -224,10 +344,11 @@
                     android:textColor="@color/simaju_text_secondary" />
 
                 <TextView
+                    android:id="@+id/tvDashboardStoreHours"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="08:00:00 – 20:00:00"
+                    android:text="08:00 – 20:00"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:textColor="@color/simaju_text_primary"

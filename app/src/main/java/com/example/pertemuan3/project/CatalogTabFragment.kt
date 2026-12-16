@@ -1,10 +1,15 @@
 package com.example.pertemuan3.project
 
-import android.content.Context
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -14,16 +19,23 @@ import com.example.pertemuan3.R
 import com.example.pertemuan3.service.SupabaseService
 import com.journeyapps.barcodescanner.ScanContract
 import kotlinx.coroutines.launch
-import org.json.JSONArray
 
 class CatalogTabFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
-    private val productList = mutableListOf<ProductModel>()
+    private lateinit var pbLoading: ProgressBar
+    private lateinit var layoutStatus: View
+    private lateinit var tvStatus: TextView
+    private lateinit var btnRetry: Button
+    private lateinit var etSearch: EditText
+
+    private val allProducts = mutableListOf<ProductModel>()
+    private val displayedProducts = mutableListOf<ProductModel>()
     private lateinit var productAdapter: ProductAdapter
+    private var currentQuery: String = ""
 
     private val qrScannerLauncher = registerForActivityResult(ScanContract()) { result ->
         if (result.contents != null) {
-            ProductQrHelper.handleScannedContent(this, result.contents, productList)
+            ProductQrHelper.handleScannedContent(this, result.contents, allProducts)
         } else if (isAdded) {
             Toast.makeText(requireContext(), "Scan QR dibatalkan", Toast.LENGTH_SHORT).show()
         }
@@ -36,18 +48,34 @@ class CatalogTabFragment : Fragment() {
         val view = inflater.inflate(R.layout.fragment_catalog_tab, container, false)
 
         recyclerView = view.findViewById(R.id.recyclerViewProducts)
-        recyclerView.layoutManager = GridLayoutManager(requireContext(), 2)
+        pbLoading = view.findViewById(R.id.pbCatalogLoading)
+        layoutStatus = view.findViewById(R.id.layoutCatalogStatus)
+        tvStatus = view.findViewById(R.id.tvCatalogStatus)
+        btnRetry = view.findViewById(R.id.btnRetryCatalog)
+        etSearch = view.findViewById(R.id.etSearchCatalog)
 
-        productAdapter = ProductAdapter(productList)
+        recyclerView.layoutManager = GridLayoutManager(requireContext(), 2)
+        productAdapter = ProductAdapter(displayedProducts)
         recyclerView.adapter = productAdapter
 
-        val btnScanQr: View = view.findViewById(R.id.btnScanQrCatalog)
-        btnScanQr.setOnClickListener {
+        view.findViewById<View>(R.id.btnScanQrCatalog).setOnClickListener {
             qrScannerLauncher.launch(ProductQrHelper.buildScanOptions())
         }
 
-        loadProductsFromSupabase()
+        btnRetry.setOnClickListener {
+            loadProductsFromSupabase()
+        }
 
+        etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                currentQuery = s?.toString()?.trim().orEmpty()
+                applyFilter()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
+        loadProductsFromSupabase()
         return view
     }
 
@@ -57,39 +85,79 @@ class CatalogTabFragment : Fragment() {
     }
 
     private fun loadProductsFromSupabase() {
+        if (allProducts.isEmpty()) {
+            pbLoading.visibility = View.VISIBLE
+            layoutStatus.visibility = View.GONE
+        }
         lifecycleScope.launch {
             SupabaseService.getProducts { jsonArray ->
-                productList.clear()
-                val loadedNames = mutableSetOf<String>()
+                if (!isAdded) return@getProducts
+                pbLoading.visibility = View.GONE
 
-                if (jsonArray != null && jsonArray.length() > 0) {
-                    for (i in 0 until jsonArray.length()) {
-                        val obj = jsonArray.getJSONObject(i)
-                        val name = obj.optString("name", "Produk Herbal")
-                        val price = "Rp " + obj.optString("price", "0")
-                        val stock = obj.optString("stock", "0")
-                        loadedNames.add(name)
-                        productList.add(ProductModel(name, price, stock, R.drawable.images))
+                if (jsonArray == null) {
+                    if (allProducts.isEmpty()) {
+                        layoutStatus.visibility = View.VISIBLE
+                        tvStatus.text = "Gagal memuat katalog dari Supabase. Periksa koneksi internet Anda."
+                        btnRetry.visibility = View.VISIBLE
+                    } else {
+                        Toast.makeText(requireContext(), "Gagal memperbarui katalog dari server", Toast.LENGTH_SHORT).show()
                     }
+                    return@getProducts
                 }
 
-                // Ambil juga produk yang baru ditambahkan secara lokal
-                val prefs = requireContext().getSharedPreferences("products_prefs", Context.MODE_PRIVATE)
-                val rawJson = prefs.getString("local_products_json", "[]") ?: "[]"
-                val localArray = JSONArray(rawJson)
-                for (i in 0 until localArray.length()) {
-                    val obj = localArray.getJSONObject(i)
-                    val name = obj.optString("name")
-                    if (!loadedNames.contains(name)) {
-                        val price = "Rp " + obj.optString("price")
-                        val stock = obj.optString("stock")
-                        productList.add(ProductModel(name, price, stock, R.drawable.images))
-                        loadedNames.add(name)
-                    }
-                }
+                allProducts.clear()
+                for (i in 0 until jsonArray.length()) {
+                    val obj = jsonArray.getJSONObject(i)
+                    val id = obj.opt("id")?.toString()?.takeIf { it != "null" && it.isNotBlank() }
+                    val name = obj.optString("name", "Produk Herbal").trim()
+                    val rawPrice = obj.optDouble("price", obj.optString("price", "0").toDoubleOrNull() ?: 0.0)
+                    val rawStock = obj.optInt("stock", obj.optString("stock", "0").toIntOrNull() ?: 0)
+                    val category = obj.optString("category", "Herbal").trim().ifEmpty { "Herbal" }
+                    val imageUrl = obj.optString("image_url", "").takeIf { it != "null" && it.isNotBlank() }
 
-                productAdapter.notifyDataSetChanged()
+                    allProducts.add(
+                        ProductModel(
+                            name = name,
+                            price = ProductQrHelper.formatRupiah(rawPrice),
+                            stock = rawStock.toString(),
+                            imageRes = R.drawable.images,
+                            id = id,
+                            rawPrice = rawPrice,
+                            rawStock = rawStock,
+                            category = category,
+                            imageUrl = imageUrl
+                        )
+                    )
+                }
+                applyFilter()
             }
+        }
+    }
+
+    private fun applyFilter() {
+        displayedProducts.clear()
+        if (currentQuery.isEmpty()) {
+            displayedProducts.addAll(allProducts)
+        } else {
+            displayedProducts.addAll(
+                allProducts.filter {
+                    it.name.contains(currentQuery, ignoreCase = true) ||
+                        it.category.contains(currentQuery, ignoreCase = true)
+                }
+            )
+        }
+        productAdapter.notifyDataSetChanged()
+
+        if (displayedProducts.isEmpty()) {
+            layoutStatus.visibility = View.VISIBLE
+            btnRetry.visibility = View.GONE
+            tvStatus.text = if (currentQuery.isEmpty()) {
+                "Belum ada produk tersedia di toko."
+            } else {
+                "Produk \"$currentQuery\" tidak ditemukan."
+            }
+        } else {
+            layoutStatus.visibility = View.GONE
         }
     }
 }

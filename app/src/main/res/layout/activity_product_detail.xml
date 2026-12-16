@@ -156,9 +156,10 @@
 
                     <!-- Stock Status Badge -->
                     <TextView
+                        android:id="@+id/tvProductStockBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="● Stok Tersedia"
+                        android:text="● Stok: 0"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         android:textColor="@color/simaju_green"

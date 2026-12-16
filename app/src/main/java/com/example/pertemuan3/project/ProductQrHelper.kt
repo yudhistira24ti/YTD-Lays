@@ -9,8 +9,9 @@ import com.example.pertemuan3.R
 import com.example.pertemuan3.service.SupabaseService
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.launch
-import org.json.JSONArray
 import org.json.JSONObject
+import java.text.NumberFormat
+import java.util.Locale
 
 object ProductQrHelper {
 
@@ -35,13 +36,10 @@ object ProductQrHelper {
         val context = fragment.requireContext()
 
         var targetName = rawContent.trim()
-        var fallbackPrice: String? = null
-
         if (targetName.startsWith("{")) {
             try {
                 val json = JSONObject(targetName)
                 targetName = json.optString("name", targetName).trim()
-                fallbackPrice = json.optString("price", "").takeIf { it.isNotBlank() }
             } catch (_: Exception) {
             }
         }
@@ -50,11 +48,11 @@ object ProductQrHelper {
             it.name.equals(targetName, ignoreCase = true)
         }
         if (localMatch != null) {
-            openProductDetail(context, localMatch.name, localMatch.price, localMatch.imageRes)
+            openProductDetail(context, localMatch)
             return
         }
 
-        // Cari di Supabase + cache lokal jika belum dimuat (misal dari tab Beranda)
+        // Cari langsung di Supabase
         fragment.lifecycleScope.launch {
             SupabaseService.getProducts { jsonArray ->
                 if (!fragment.isAdded) return@getProducts
@@ -65,41 +63,59 @@ object ProductQrHelper {
                         val obj = jsonArray.getJSONObject(i)
                         val name = obj.optString("name", "").trim()
                         if (name.equals(targetName, ignoreCase = true)) {
-                            val price = "Rp " + obj.optString("price", "0")
-                            openProductDetail(ctx, name, price, R.drawable.images)
+                            val id = obj.opt("id")?.toString()?.takeIf { it != "null" && it.isNotBlank() }
+                            val rawPrice = obj.optDouble("price", obj.optString("price", "0").toDoubleOrNull() ?: 0.0)
+                            val stock = obj.optInt("stock", obj.optString("stock", "0").toIntOrNull() ?: 0)
+                            val category = obj.optString("category", "Herbal")
+                            val imageUrl = obj.optString("image_url", "").takeIf { it != "null" && it.isNotBlank() }
+                            val model = ProductModel(
+                                name = name,
+                                price = formatRupiah(rawPrice),
+                                stock = stock.toString(),
+                                imageRes = R.drawable.images,
+                                id = id,
+                                rawPrice = rawPrice,
+                                rawStock = stock,
+                                category = category,
+                                imageUrl = imageUrl
+                            )
+                            openProductDetail(ctx, model)
                             return@getProducts
                         }
                     }
-                }
-
-                val prefs = ctx.getSharedPreferences("products_prefs", Context.MODE_PRIVATE)
-                val rawJson = prefs.getString("local_products_json", "[]") ?: "[]"
-                val localArray = JSONArray(rawJson)
-                for (i in 0 until localArray.length()) {
-                    val obj = localArray.getJSONObject(i)
-                    val name = obj.optString("name", "").trim()
-                    if (name.equals(targetName, ignoreCase = true)) {
-                        val price = "Rp " + obj.optString("price", "0")
-                        openProductDetail(ctx, name, price, R.drawable.images)
-                        return@getProducts
-                    }
-                }
-
-                if (!fallbackPrice.isNullOrBlank()) {
-                    openProductDetail(ctx, targetName, fallbackPrice, R.drawable.images)
-                } else {
                     Toast.makeText(ctx, "Produk '$targetName' tidak ditemukan di katalog", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(ctx, "Gagal terhubung ke server untuk mencari produk", Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
 
-    private fun openProductDetail(context: Context, name: String, price: String, imageRes: Int) {
+    private fun openProductDetail(context: Context, product: ProductModel) {
         val intent = Intent(context, ProductDetailActivity::class.java).apply {
-            putExtra("product_name", name)
-            putExtra("product_price", price)
-            putExtra("product_image", imageRes)
+            putExtra("product_id", product.id)
+            putExtra("product_name", product.name)
+            putExtra("product_price", product.price)
+            putExtra("product_raw_price", product.rawPrice)
+            putExtra("product_stock", product.rawStock)
+            putExtra("product_category", product.category)
+            putExtra("product_image_url", product.imageUrl)
+            putExtra("product_image", product.imageRes)
         }
         context.startActivity(intent)
+    }
+
+    fun formatRupiah(price: Double): String {
+        val formatter = NumberFormat.getNumberInstance(Locale("in", "ID"))
+        formatter.maximumFractionDigits = 0
+        return "Rp ${formatter.format(price)}"
+    }
+
+    fun getCurrentUserEmail(context: Context): String {
+        val pref = context.getSharedPreferences("user_data", Context.MODE_PRIVATE)
+        val email = pref.getString("email", "")?.trim().orEmpty()
+        if (email.isNotEmpty()) return email
+        val username = pref.getString("username", "")?.trim().orEmpty()
+        return username.ifEmpty { "customer@maduherbal.com" }
     }
 }

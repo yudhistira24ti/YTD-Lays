@@ -1,102 +1,137 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="@color/simaju_page_bg">
+    android:orientation="vertical"
+    android:background="@color/simaju_page_bg"
+    android:padding="16dp">
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Keranjang Belanja"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="@color/simaju_text_primary"
+        android:layout_marginBottom="2dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Periksa produk pilihan Anda sebelum checkout"
+        android:textSize="13sp"
+        android:textColor="@color/simaju_text_secondary"
+        android:layout_marginBottom="16dp" />
+
+    <ProgressBar
+        android:id="@+id/pbCartLoading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginVertical="16dp"
+        android:visibility="gone" />
+
+    <!-- Empty / Error State -->
     <LinearLayout
+        android:id="@+id/layoutEmptyCart"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="vertical"
-        android:background="@color/simaju_page_bg"
-        android:padding="16dp">
+        android:gravity="center"
+        android:padding="24dp"
+        android:visibility="gone">
 
-        <!-- Title -->
         <TextView
+            android:id="@+id/tvEmptyCartTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Pesanan Saya"
-            android:textSize="20sp"
+            android:text="Keranjang Anda masih kosong"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="@color/simaju_text_primary"
-            android:layout_marginBottom="2dp" />
+            android:gravity="center"
+            android:layout_marginBottom="6dp" />
 
         <TextView
+            android:id="@+id/tvEmptyCartDesc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Lacak status dan riwayat pesanan Anda"
+            android:text="Tambahkan produk herbal dari katalog untuk mulai berbelanja."
             android:textSize="13sp"
             android:textColor="@color/simaju_text_secondary"
-            android:layout_marginBottom="16dp" />
+            android:gravity="center"
+            android:layout_marginBottom="12dp" />
 
-        <!-- Status Filter Chips -->
-        <HorizontalScrollView
+        <Button
+            android:id="@+id/btnRetryCart"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_primary_button"
+            app:backgroundTint="@null"
+            android:text="Muat Ulang"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:paddingHorizontal="18dp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Cart RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvCartItems"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical" />
+
+    <!-- Bottom Summary & Checkout -->
+    <LinearLayout
+        android:id="@+id/layoutCartFooter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_tab_selected"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:layout_marginTop="10dp">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:layout_marginBottom="16dp">
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="10dp">
 
-            <LinearLayout
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Total Harga"
+                android:textSize="14sp"
+                android:textColor="@color/simaju_text_secondary" />
+
+            <TextView
+                android:id="@+id/tvCartTotal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:text="Rp 0"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/simaju_green" />
+        </LinearLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_primary_button"
-                    android:text="Semua"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/white"
-                    android:gravity="center"
-                    android:paddingHorizontal="18dp"
-                    android:layout_marginEnd="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_tab_selected"
-                    android:text="Diproses"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/simaju_text_primary"
-                    android:gravity="center"
-                    android:paddingHorizontal="18dp"
-                    android:layout_marginEnd="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_tab_selected"
-                    android:text="Selesai"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/simaju_text_primary"
-                    android:gravity="center"
-                    android:paddingHorizontal="18dp"
-                    android:layout_marginEnd="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_tab_selected"
-                    android:text="Dibatalkan"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/simaju_text_primary"
-                    android:gravity="center"
-                    android:paddingHorizontal="18dp" />
-            </LinearLayout>
-        </HorizontalScrollView>
-
-        <!-- Dynamic Customer Orders Container from Supabase -->
-        <LinearLayout
-            android:id="@+id/containerCustomerOrders"
+        <Button
+            android:id="@+id/btnCheckout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
+            android:layout_height="48dp"
+            android:background="@drawable/bg_primary_button"
+            app:backgroundTint="@null"
+            android:text="Checkout Sekarang"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textAllCaps="false" />
     </LinearLayout>
-</ScrollView>
+
+</LinearLayout>

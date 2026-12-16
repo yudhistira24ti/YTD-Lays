@@ -1,32 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/swipeRefreshOwnerOrders"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     android:background="@color/simaju_page_bg">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:background="@color/simaju_page_bg"
-        android:padding="16dp">
+        android:fillViewport="true">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Kelola Pesanan Masuk"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="@color/simaju_text_primary"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Dynamic Order List Container from Supabase -->
         <LinearLayout
-            android:id="@+id/containerOwnerOrders"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical"
+            android:background="@color/simaju_page_bg"
+            android:padding="16dp">
 
-    </LinearLayout>
-</ScrollView>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Kelola Pesanan Masuk"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/simaju_text_primary"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tarik ke bawah untuk memuat ulang pesanan terbaru"
+                android:textSize="12sp"
+                android:textColor="@color/simaju_text_secondary"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Filter Status Chips -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginBottom="14dp">
+
+                <LinearLayout
+                    android:id="@+id/containerOrderFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <ProgressBar
+                android:id="@+id/pbOwnerOrdersLoading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginVertical="12dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvOwnerOrdersEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_tab_selected"
+                android:padding="20dp"
+                android:text="Belum ada pesanan."
+                android:textSize="13sp"
+                android:textColor="@color/simaju_text_secondary"
+                android:gravity="center"
+                android:visibility="gone" />
+
+            <!-- Dynamic Order List Container from Supabase -->
+            <LinearLayout
+                android:id="@+id/containerOwnerOrders"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+    </ScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

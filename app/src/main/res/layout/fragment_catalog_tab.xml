@@ -31,7 +31,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="12dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -52,6 +52,7 @@
                 android:contentDescription="Search" />
 
             <EditText
+                android:id="@+id/etSearchCatalog"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@android:color/transparent"
@@ -59,9 +60,9 @@
                 android:textSize="14sp"
                 android:textColor="@color/simaju_text_primary"
                 android:textColorHint="@color/simaju_text_secondary"
-                android:focusable="false"
-                android:clickable="true"
                 android:importantForAutofill="no"
+                android:imeOptions="actionSearch"
+                android:singleLine="true"
                 android:inputType="text" />
         </LinearLayout>
 
@@ -84,11 +85,52 @@
         </FrameLayout>
     </LinearLayout>
 
+    <ProgressBar
+        android:id="@+id/pbCatalogLoading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginVertical="12dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/layoutCatalogStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvCatalogStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Belum ada produk di katalog."
+            android:textSize="14sp"
+            android:textColor="@color/simaju_text_secondary"
+            android:gravity="center"
+            android:layout_marginBottom="10dp" />
+
+        <Button
+            android:id="@+id/btnRetryCatalog"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_primary_button"
+            app:backgroundTint="@null"
+            android:text="Muat Ulang"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:paddingHorizontal="18dp" />
+    </LinearLayout>
+
     <!-- RecyclerView for Products -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewProducts"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:scrollbars="vertical" />
 
 </LinearLayout>

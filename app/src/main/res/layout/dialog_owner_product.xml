@@ -178,7 +178,30 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Gambar Produk"
+            android:text="URL Gambar Produk (opsional)"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/simaju_text_primary"
+            android:layout_marginBottom="6dp" />
+
+        <EditText
+            android:id="@+id/etDialogProductImageUrl"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="https://contoh.com/gambar-madu.jpg"
+            android:paddingHorizontal="12dp"
+            android:textSize="13sp"
+            android:textColor="@color/simaju_text_primary"
+            android:textColorHint="@color/simaju_text_secondary"
+            android:layout_marginBottom="12dp"
+            android:importantForAutofill="no"
+            android:inputType="textUri" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Atau Pilih Gambar Lokal"
             android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="@color/simaju_text_primary"

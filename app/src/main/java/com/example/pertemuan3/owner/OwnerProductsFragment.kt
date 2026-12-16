@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.bumptech.glide.Glide
 import com.example.pertemuan3.R
 import com.example.pertemuan3.service.SupabaseService
 import com.google.zxing.BarcodeFormat
@@ -174,6 +175,7 @@ class OwnerProductsFragment : Fragment() {
         val spinnerCat: Spinner = dialogView.findViewById(R.id.spinnerDialogCategory)
         val etPrice: EditText = dialogView.findViewById(R.id.etDialogProductPrice)
         val etStock: EditText = dialogView.findViewById(R.id.etDialogProductStock)
+        val etImageUrl: EditText = dialogView.findViewById(R.id.etDialogProductImageUrl)
         val ivPreview: ImageView = dialogView.findViewById(R.id.ivDialogProductPreview)
         val tvFileName: TextView = dialogView.findViewById(R.id.tvDialogSelectedFileName)
         val btnTakePhoto: Button = dialogView.findViewById(R.id.btnDialogTakePhoto)
@@ -199,6 +201,9 @@ class OwnerProductsFragment : Fragment() {
             etName.setSelection(etName.text.length)
             etPrice.setText(formatEditableNumber(editingItem.price))
             etStock.setText(editingItem.stock.toString())
+            if (!editingItem.imageUri.isNullOrBlank()) {
+                etImageUrl.setText(editingItem.imageUri)
+            }
 
             val catIndex = categoriesList.indexOfFirst { it.equals(editingItem.category, ignoreCase = true) }
             if (catIndex >= 0) {
@@ -250,20 +255,21 @@ class OwnerProductsFragment : Fragment() {
             }
 
             val price = priceStr.toDoubleOrNull()
-            if (price == null || price < 0) {
-                etPrice.error = "Masukkan harga yang valid"
+            if (price == null || price <= 0) {
+                etPrice.error = "Harga harus lebih dari 0"
                 etPrice.requestFocus()
                 return@setOnClickListener
             }
 
             val stock = stockStr.toIntOrNull()
             if (stock == null || stock < 0) {
-                etStock.error = "Masukkan stok yang valid"
+                etStock.error = "Stok tidak boleh negatif"
                 etStock.requestFocus()
                 return@setOnClickListener
             }
 
-            val imageUriString = activeImageUri?.toString().orEmpty()
+            val typedImageUrl = etImageUrl.text.toString().trim()
+            val imageUriString = typedImageUrl.ifEmpty { activeImageUri?.toString().orEmpty() }
             btnSubmit.isEnabled = false
             btnSubmit.text = "Menyimpan..."
 
@@ -275,7 +281,8 @@ class OwnerProductsFragment : Fragment() {
                         name = name,
                         price = price,
                         stock = stock,
-                        category = category
+                        category = category,
+                        imageUrl = imageUriString
                     ) { success, errorMsg ->
                         if (!isAdded) return@updateProduct
                         saveProductImageUri(editingItem.name, null)
@@ -408,7 +415,8 @@ class OwnerProductsFragment : Fragment() {
                         val cat = obj.optString("category", "Herbal").trim().ifEmpty { "Herbal" }
                         val price = parsePrice(obj.opt("price")?.toString())
                         val stock = obj.optInt("stock", obj.optString("stock", "0").toIntOrNull() ?: 0)
-                        val imageUri = getProductImageUri(name)
+                        val remoteImg = obj.optString("image_url", "").takeIf { it != "null" && it.isNotBlank() }
+                        val imageUri = remoteImg ?: getProductImageUri(name)
 
                         merged.add(ProductItem(id, name, cat, price, stock, imageUri, synced = true))
                         loadedNames.add(name)
@@ -422,6 +430,7 @@ class OwnerProductsFragment : Fragment() {
                     }
                     persistLocalProducts(merged)
                 } else {
+                    Toast.makeText(requireContext(), "Gagal memuat produk dari Supabase, menampilkan cache lokal", Toast.LENGTH_SHORT).show()
                     merged.addAll(localItems)
                 }
 
@@ -571,24 +580,25 @@ class OwnerProductsFragment : Fragment() {
     }
 
     private fun bindPreviewImage(imageView: ImageView, labelView: TextView, uri: Uri) {
-        try {
-            imageView.imageTintList = null
-            imageView.scaleType = ImageView.ScaleType.CENTER_CROP
-            imageView.setImageURI(uri)
-            labelView.text = uri.lastPathSegment ?: "Gambar dipilih"
-        } catch (_: Exception) {
-            imageView.setImageResource(R.drawable.ic_image)
-        }
+        imageView.imageTintList = null
+        imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+        Glide.with(this)
+            .load(uri.toString())
+            .placeholder(R.drawable.ic_image)
+            .error(R.drawable.ic_image)
+            .into(imageView)
+        labelView.text = uri.lastPathSegment ?: uri.toString()
     }
 
     private fun bindCardThumbnail(imageView: ImageView, uriString: String?) {
         if (!uriString.isNullOrBlank()) {
-            try {
-                imageView.scaleType = ImageView.ScaleType.CENTER_CROP
-                imageView.setImageURI(Uri.parse(uriString))
-                if (imageView.drawable != null) return
-            } catch (_: Exception) {
-            }
+            imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+            Glide.with(this)
+                .load(uriString)
+                .placeholder(R.drawable.images)
+                .error(R.drawable.images)
+                .into(imageView)
+            return
         }
         imageView.scaleType = ImageView.ScaleType.CENTER_INSIDE
         imageView.setImageResource(R.drawable.images)

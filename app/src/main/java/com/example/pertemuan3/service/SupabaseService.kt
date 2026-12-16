@@ -118,6 +118,7 @@ object SupabaseService {
             put("price", price)
             put("stock", stock)
             put("category", category)
+            put("image_url", imageUrl)
         }).toString()
         executeMutation("POST", "$SUPABASE_URL/rest/v1/products", body, onResult)
     }
@@ -130,6 +131,7 @@ object SupabaseService {
         price: Double,
         stock: Int,
         category: String,
+        imageUrl: String = "",
         onResult: (Boolean, String?) -> Unit
     ) {
         val filter = buildFilter("id", id, "name", originalName)
@@ -138,6 +140,7 @@ object SupabaseService {
             put("price", price)
             put("stock", stock)
             put("category", category)
+            put("image_url", imageUrl)
         }.toString()
         executeMutation("PATCH", "$SUPABASE_URL/rest/v1/products?$filter", payload, onResult)
     }
@@ -150,19 +153,304 @@ object SupabaseService {
 
     // 3. ORDERS CRUD: Get Orders
     suspend fun getOrders(onResult: (JSONArray?) -> Unit) {
-        executeGet("$SUPABASE_URL/rest/v1/orders?select=*", "get orders", onResult)
+        executeGet("$SUPABASE_URL/rest/v1/orders?select=*&order=created_at.desc", "get orders", onResult)
     }
 
-    // 3. ORDERS CRUD: Add Order
-    suspend fun addOrder(email: String, itemName: String, totalPrice: Double, status: String, onResult: (Boolean) -> Unit) {
-        val body = JSONArray().put(JSONObject().apply {
-            put("customer_email", email)
-            put("item_name", itemName)
-            put("total_price", totalPrice)
+    // 3B. ORDERS CRUD: Get Orders by Customer Email
+    suspend fun getOrdersByEmail(email: String, onResult: (JSONArray?) -> Unit) {
+        val encoded = URLEncoder.encode(email, "UTF-8").replace("+", "%20")
+        executeGet(
+            "$SUPABASE_URL/rest/v1/orders?customer_email=eq.$encoded&select=*&order=created_at.desc",
+            "get orders by email",
+            onResult
+        )
+    }
+
+    // 3C. ORDERS CRUD: Update Order Status
+    suspend fun updateOrderStatus(id: String, status: String, onResult: (Boolean, String?) -> Unit) {
+        val encoded = URLEncoder.encode(id, "UTF-8").replace("+", "%20")
+        val payload = JSONObject().apply {
             put("status", status)
-        }).toString()
-        executeMutation("POST", "$SUPABASE_URL/rest/v1/orders", body) { success, _ ->
+        }.toString()
+        executeMutation("PATCH", "$SUPABASE_URL/rest/v1/orders?id=eq.$encoded", payload, onResult)
+    }
+
+    // 3D. ORDERS CRUD: Add Order (with stock check & deduction)
+    suspend fun addOrder(
+        email: String,
+        itemName: String,
+        totalPrice: Double,
+        status: String = "pending",
+        quantity: Int = 1,
+        productId: String? = null,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        withContext(Dispatchers.IO) {
+            val stockCheck = checkAndDeductStockSync(productId, itemName, quantity)
+            if (!stockCheck.first) {
+                withContext(Dispatchers.Main) { onResult(false, stockCheck.second) }
+                return@withContext
+            }
+
+            val body = JSONArray().put(JSONObject().apply {
+                put("customer_email", email)
+                put("item_name", itemName)
+                put("quantity", quantity)
+                put("total_price", totalPrice)
+                put("status", status)
+            }).toString()
+            val (ok, err) = executeMutationSync("POST", "$SUPABASE_URL/rest/v1/orders", body)
+            withContext(Dispatchers.Main) { onResult(ok, err) }
+        }
+    }
+
+    // Backward-compatible overload
+    suspend fun addOrder(email: String, itemName: String, totalPrice: Double, status: String, onResult: (Boolean) -> Unit) {
+        addOrder(email, itemName, totalPrice, status, 1, null) { success, _ ->
             onResult(success)
+        }
+    }
+
+    data class CheckoutItem(
+        val cartItemId: String,
+        val productId: String?,
+        val productName: String,
+        val price: Double,
+        val quantity: Int
+    )
+
+    suspend fun checkoutCart(
+        email: String,
+        items: List<CheckoutItem>,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        if (items.isEmpty()) {
+            onResult(false, "Keranjang kosong")
+            return
+        }
+        withContext(Dispatchers.IO) {
+            // 1. Validate stock for all items first
+            val resolvedProducts = mutableListOf<Triple<CheckoutItem, String, Int>>()
+            for (item in items) {
+                val prod = fetchProductSync(item.productId, item.productName)
+                if (prod == null) {
+                    withContext(Dispatchers.Main) {
+                        onResult(false, "Produk '${item.productName}' tidak ditemukan di katalog")
+                    }
+                    return@withContext
+                }
+                val prodId = prod.opt("id")?.toString().orEmpty()
+                val currentStock = prod.optInt("stock", 0)
+                if (currentStock < item.quantity) {
+                    withContext(Dispatchers.Main) {
+                        onResult(false, "Stok '${item.productName}' tidak cukup (tersisa $currentStock)")
+                    }
+                    return@withContext
+                }
+                resolvedProducts.add(Triple(item, prodId, currentStock))
+            }
+
+            // 2. Deduct stock and insert orders
+            for ((item, prodId, currentStock) in resolvedProducts) {
+                val newStock = currentStock - item.quantity
+                val patchBody = JSONObject().apply { put("stock", newStock) }.toString()
+                val encodedId = URLEncoder.encode(prodId, "UTF-8").replace("+", "%20")
+                val (stockOk, stockErr) = executeMutationSync("PATCH", "$SUPABASE_URL/rest/v1/products?id=eq.$encodedId", patchBody)
+                if (!stockOk) {
+                    withContext(Dispatchers.Main) { onResult(false, stockErr ?: "Gagal memperbarui stok") }
+                    return@withContext
+                }
+
+                val orderBody = JSONArray().put(JSONObject().apply {
+                    put("customer_email", email)
+                    put("item_name", item.productName)
+                    put("quantity", item.quantity)
+                    put("total_price", item.price * item.quantity)
+                    put("status", "pending")
+                }).toString()
+                val (orderOk, orderErr) = executeMutationSync("POST", "$SUPABASE_URL/rest/v1/orders", orderBody)
+                if (!orderOk) {
+                    withContext(Dispatchers.Main) { onResult(false, orderErr ?: "Gagal membuat pesanan") }
+                    return@withContext
+                }
+            }
+
+            // 3. Clear cart
+            val encodedEmail = URLEncoder.encode(email, "UTF-8").replace("+", "%20")
+            executeMutationSync("DELETE", "$SUPABASE_URL/rest/v1/cart_items?user_email=eq.$encodedEmail", null)
+            withContext(Dispatchers.Main) { onResult(true, null) }
+        }
+    }
+
+    // 5. CART CRUD
+    suspend fun getCart(userEmail: String, onResult: (JSONArray?) -> Unit) {
+        val encoded = URLEncoder.encode(userEmail, "UTF-8").replace("+", "%20")
+        executeGet("$SUPABASE_URL/rest/v1/cart_items?user_email=eq.$encoded&select=*&order=id.asc", "get cart", onResult)
+    }
+
+    suspend fun addToCart(
+        userEmail: String,
+        productId: String?,
+        productName: String,
+        price: Double,
+        quantity: Int,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        withContext(Dispatchers.IO) {
+            val encodedEmail = URLEncoder.encode(userEmail, "UTF-8").replace("+", "%20")
+            val encodedName = URLEncoder.encode(productName, "UTF-8").replace("+", "%20")
+            val existingArr = executeGetSync("$SUPABASE_URL/rest/v1/cart_items?user_email=eq.$encodedEmail&product_name=eq.$encodedName&select=*")
+
+            if (existingArr != null && existingArr.length() > 0) {
+                val existing = existingArr.getJSONObject(0)
+                val cartId = existing.opt("id")?.toString().orEmpty()
+                val oldQty = existing.optInt("quantity", 1)
+                val newQty = oldQty + quantity
+                val payload = JSONObject().apply {
+                    put("quantity", newQty)
+                    put("price", price)
+                }.toString()
+                val encodedId = URLEncoder.encode(cartId, "UTF-8").replace("+", "%20")
+                val (ok, err) = executeMutationSync("PATCH", "$SUPABASE_URL/rest/v1/cart_items?id=eq.$encodedId", payload)
+                withContext(Dispatchers.Main) { onResult(ok, err) }
+            } else {
+                val body = JSONArray().put(JSONObject().apply {
+                    put("user_email", userEmail)
+                    if (!productId.isNullOrBlank()) put("product_id", productId)
+                    put("product_name", productName)
+                    put("price", price)
+                    put("quantity", quantity)
+                }).toString()
+                val (ok, err) = executeMutationSync("POST", "$SUPABASE_URL/rest/v1/cart_items", body)
+                withContext(Dispatchers.Main) { onResult(ok, err) }
+            }
+        }
+    }
+
+    suspend fun updateCartQty(cartItemId: String, quantity: Int, onResult: (Boolean, String?) -> Unit) {
+        val encodedId = URLEncoder.encode(cartItemId, "UTF-8").replace("+", "%20")
+        val payload = JSONObject().apply {
+            put("quantity", quantity)
+        }.toString()
+        executeMutation("PATCH", "$SUPABASE_URL/rest/v1/cart_items?id=eq.$encodedId", payload, onResult)
+    }
+
+    suspend fun removeFromCart(cartItemId: String, onResult: (Boolean, String?) -> Unit) {
+        val encodedId = URLEncoder.encode(cartItemId, "UTF-8").replace("+", "%20")
+        executeMutation("DELETE", "$SUPABASE_URL/rest/v1/cart_items?id=eq.$encodedId", null, onResult)
+    }
+
+    suspend fun clearCart(userEmail: String, onResult: (Boolean, String?) -> Unit) {
+        val encodedEmail = URLEncoder.encode(userEmail, "UTF-8").replace("+", "%20")
+        executeMutation("DELETE", "$SUPABASE_URL/rest/v1/cart_items?user_email=eq.$encodedEmail", null, onResult)
+    }
+
+    // 6. STORE SETTINGS
+    suspend fun getStoreSettings(onResult: (JSONObject?) -> Unit) {
+        executeGet("$SUPABASE_URL/rest/v1/store_settings?id=eq.1&select=*", "get store settings") { arr ->
+            val obj = if (arr != null && arr.length() > 0) arr.optJSONObject(0) else null
+            onResult(obj)
+        }
+    }
+
+    suspend fun saveStoreSettings(
+        storeName: String,
+        openTime: String,
+        closeTime: String,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        withContext(Dispatchers.IO) {
+            val body = JSONArray().put(JSONObject().apply {
+                put("id", 1)
+                put("store_name", storeName)
+                put("open_time", openTime)
+                put("close_time", closeTime)
+            }).toString()
+            val (ok, err) = executeMutationSync(
+                "POST",
+                "$SUPABASE_URL/rest/v1/store_settings",
+                body,
+                prefer = "resolution=merge-duplicates,return=minimal"
+            )
+            withContext(Dispatchers.Main) { onResult(ok, err) }
+        }
+    }
+
+    private fun fetchProductSync(productId: String?, itemName: String): JSONObject? {
+        val filter = buildFilter("id", productId, "name", itemName)
+        val arr = executeGetSync("$SUPABASE_URL/rest/v1/products?$filter&select=*")
+        if (arr != null && arr.length() > 0) return arr.optJSONObject(0)
+        if (!productId.isNullOrBlank()) {
+            val fallbackFilter = buildFilter("id", null, "name", itemName)
+            val fallbackArr = executeGetSync("$SUPABASE_URL/rest/v1/products?$fallbackFilter&select=*")
+            if (fallbackArr != null && fallbackArr.length() > 0) return fallbackArr.optJSONObject(0)
+        }
+        return null
+    }
+
+    private fun checkAndDeductStockSync(productId: String?, itemName: String, quantity: Int): Pair<Boolean, String?> {
+        val prod = fetchProductSync(productId, itemName)
+            ?: return false to "Produk '$itemName' tidak ditemukan"
+        val resolvedId = prod.opt("id")?.toString().orEmpty()
+        val currentStock = prod.optInt("stock", 0)
+        if (currentStock < quantity) {
+            return false to "Stok '$itemName' tidak cukup (tersisa $currentStock)"
+        }
+        val newStock = currentStock - quantity
+        val payload = JSONObject().apply { put("stock", newStock) }.toString()
+        val filter = buildFilter("id", resolvedId.takeIf { it.isNotBlank() }, "name", itemName)
+        return executeMutationSync("PATCH", "$SUPABASE_URL/rest/v1/products?$filter", payload)
+    }
+
+    private fun executeGetSync(endpoint: String): JSONArray? {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = openConnection(endpoint, "GET")
+            if (conn.responseCode == 200) {
+                val response = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
+                JSONArray(response)
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error sync GET $endpoint", e)
+            null
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    private fun executeMutationSync(
+        method: String,
+        endpoint: String,
+        jsonBody: String?,
+        prefer: String = "return=minimal"
+    ): Pair<Boolean, String?> {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = openConnection(endpoint, method, hasBody = jsonBody != null).apply {
+                setRequestProperty("Prefer", prefer)
+            }
+            if (jsonBody != null) {
+                conn.outputStream.use { os ->
+                    os.write(jsonBody.toByteArray(Charsets.UTF_8))
+                }
+            }
+            val responseCode = conn.responseCode
+            if (responseCode in 200..299) {
+                true to null
+            } else {
+                val errorMsg = conn.errorStream?.let {
+                    BufferedReader(InputStreamReader(it)).use { reader -> reader.readText() }
+                } ?: "HTTP $responseCode"
+                Log.e(TAG, "Error $method $endpoint: $errorMsg")
+                false to errorMsg
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error $method $endpoint", e)
+            false to formatExceptionMessage(e)
+        } finally {
+            conn?.disconnect()
         }
     }
 

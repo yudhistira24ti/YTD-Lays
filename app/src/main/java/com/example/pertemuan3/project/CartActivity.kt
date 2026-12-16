@@ -14,6 +14,12 @@ class CartActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = "Keranjang"
+
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.cartFragmentContainer, CartTabFragment())
+                .commit()
+        }
     }
 
     override fun onSupportNavigateUp(): Boolean {
