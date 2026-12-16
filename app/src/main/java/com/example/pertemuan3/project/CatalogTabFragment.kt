@@ -114,6 +114,9 @@ class CatalogTabFragment : Fragment() {
                     val rawStock = obj.optInt("stock", obj.optString("stock", "0").toIntOrNull() ?: 0)
                     val category = obj.optString("category", "Herbal").trim().ifEmpty { "Herbal" }
                     val imageUrl = obj.optString("image_url", "").takeIf { it != "null" && it.isNotBlank() }
+                    val description = obj.optString("description", "").takeIf { it != "null" }?.trim().orEmpty()
+                    val benefits = obj.optString("benefits", "").takeIf { it != "null" }?.trim().orEmpty()
+                    val usage = obj.optString("usage_instructions", "").takeIf { it != "null" }?.trim().orEmpty()
 
                     allProducts.add(
                         ProductModel(
@@ -125,7 +128,10 @@ class CatalogTabFragment : Fragment() {
                             rawPrice = rawPrice,
                             rawStock = rawStock,
                             category = category,
-                            imageUrl = imageUrl
+                            imageUrl = imageUrl,
+                            description = description,
+                            benefits = benefits,
+                            usageInstructions = usage
                         )
                     )
                 }

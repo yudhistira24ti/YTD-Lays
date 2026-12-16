@@ -58,6 +58,9 @@ class ProductAdapter(private val productList: List<ProductModel>) :
                 putExtra("product_category", product.category)
                 putExtra("product_image_url", product.imageUrl)
                 putExtra("product_image", product.imageRes)
+                putExtra("product_description", product.description)
+                putExtra("product_benefits", product.benefits)
+                putExtra("product_usage", product.usageInstructions)
             }
             context.startActivity(intent)
         }

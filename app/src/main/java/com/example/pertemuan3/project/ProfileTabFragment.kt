@@ -111,12 +111,17 @@ class ProfileTabFragment : Fragment() {
                     val totalPrice = obj.optDouble("total_price", obj.optString("total_price", "0").toDoubleOrNull() ?: 0.0)
                     val status = obj.optString("status", "pending").lowercase()
                     val createdAt = obj.optString("created_at", "").take(10)
+                    val paymentMethod = obj.optString("payment_method", "").trim()
 
                     val card = inflater.inflate(R.layout.item_order_card, containerOrders, false)
                     card.findViewById<TextView>(R.id.tvOrderItemName).text = itemName
                     card.findViewById<TextView>(R.id.tvOrderCustomer).visibility = View.GONE
-                    card.findViewById<TextView>(R.id.tvOrderQtyAndDate).text =
-                        if (createdAt.isNotBlank()) "Jumlah: $qty • $createdAt" else "Jumlah: $qty"
+                    val infoParts = buildList {
+                        add("Jumlah: $qty")
+                        if (paymentMethod.isNotBlank()) add(paymentMethod)
+                        if (createdAt.isNotBlank()) add(createdAt)
+                    }
+                    card.findViewById<TextView>(R.id.tvOrderQtyAndDate).text = infoParts.joinToString(" • ")
                     card.findViewById<TextView>(R.id.tvOrderTotalPrice).text = ProductQrHelper.formatRupiah(totalPrice)
 
                     val tvBadge: TextView = card.findViewById(R.id.tvOrderStatusBadge)

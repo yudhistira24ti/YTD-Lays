@@ -68,6 +68,9 @@ object ProductQrHelper {
                             val stock = obj.optInt("stock", obj.optString("stock", "0").toIntOrNull() ?: 0)
                             val category = obj.optString("category", "Herbal")
                             val imageUrl = obj.optString("image_url", "").takeIf { it != "null" && it.isNotBlank() }
+                            val description = obj.optString("description", "").takeIf { it != "null" }?.trim().orEmpty()
+                            val benefits = obj.optString("benefits", "").takeIf { it != "null" }?.trim().orEmpty()
+                            val usage = obj.optString("usage_instructions", "").takeIf { it != "null" }?.trim().orEmpty()
                             val model = ProductModel(
                                 name = name,
                                 price = formatRupiah(rawPrice),
@@ -77,7 +80,10 @@ object ProductQrHelper {
                                 rawPrice = rawPrice,
                                 rawStock = stock,
                                 category = category,
-                                imageUrl = imageUrl
+                                imageUrl = imageUrl,
+                                description = description,
+                                benefits = benefits,
+                                usageInstructions = usage
                             )
                             openProductDetail(ctx, model)
                             return@getProducts
@@ -101,6 +107,9 @@ object ProductQrHelper {
             putExtra("product_category", product.category)
             putExtra("product_image_url", product.imageUrl)
             putExtra("product_image", product.imageRes)
+            putExtra("product_description", product.description)
+            putExtra("product_benefits", product.benefits)
+            putExtra("product_usage", product.usageInstructions)
         }
         context.startActivity(intent)
     }

@@ -314,6 +314,81 @@
             android:background="@color/simaju_input_stroke"
             android:layout_marginBottom="14dp" />
 
+        <!-- Tentang Produk -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tentang Produk"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/simaju_text_primary"
+            android:layout_marginBottom="6dp" />
+
+        <EditText
+            android:id="@+id/etDialogProductDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="68dp"
+            android:gravity="top|start"
+            android:background="@drawable/bg_input_field"
+            android:hint="Deskripsi singkat produk..."
+            android:padding="12dp"
+            android:textSize="13sp"
+            android:textColor="@color/simaju_text_primary"
+            android:textColorHint="@color/simaju_text_secondary"
+            android:inputType="textMultiLine|textCapSentences"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Manfaat -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Manfaat"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/simaju_text_primary"
+            android:layout_marginBottom="6dp" />
+
+        <EditText
+            android:id="@+id/etDialogProductBenefits"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="68dp"
+            android:gravity="top|start"
+            android:background="@drawable/bg_input_field"
+            android:hint="• Menjaga daya tahan tubuh&#10;• Membantu pemulihan..."
+            android:padding="12dp"
+            android:textSize="13sp"
+            android:textColor="@color/simaju_text_primary"
+            android:textColorHint="@color/simaju_text_secondary"
+            android:inputType="textMultiLine|textCapSentences"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Cara Pakai -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cara Pakai"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/simaju_text_primary"
+            android:layout_marginBottom="6dp" />
+
+        <EditText
+            android:id="@+id/etDialogProductUsage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="68dp"
+            android:gravity="top|start"
+            android:background="@drawable/bg_input_field"
+            android:hint="• Minum 2x sehari 1 sendok makan..."
+            android:padding="12dp"
+            android:textSize="13sp"
+            android:textColor="@color/simaju_text_primary"
+            android:textColorHint="@color/simaju_text_secondary"
+            android:inputType="textMultiLine|textCapSentences"
+            android:layout_marginBottom="14dp" />
+
         <!-- Action Buttons -->
         <LinearLayout
             android:layout_width="match_parent"

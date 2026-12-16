@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/simaju_card_bg"
+    android:padding="20dp">
+
+    <!-- Drag Handle -->
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@color/simaju_input_stroke"
+        android:layout_marginBottom="14dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Konfirmasi Pesanan"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="@color/simaju_text_primary"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Periksa alamat toko, jumlah produk, dan metode pembayaran sebelum memesan."
+        android:textSize="12sp"
+        android:textColor="@color/simaju_text_secondary"
+        android:layout_marginBottom="14dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="420dp"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Store Address Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_tab_selected"
+                android:padding="12dp"
+                android:layout_marginBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Alamat Toko"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/simaju_green" />
+
+                    <TextView
+                        android:id="@+id/tvConfirmViewMap"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Lihat Peta →"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/simaju_green"
+                        android:paddingVertical="2dp"
+                        android:paddingHorizontal="6dp"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvConfirmStoreName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Toko Herbal HPAI"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/simaju_text_primary" />
+
+                <TextView
+                    android:id="@+id/tvConfirmStoreHours"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Buka • 08:00–20:00"
+                    android:textSize="12sp"
+                    android:textColor="@color/simaju_green"
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    android:id="@+id/tvConfirmStoreAddress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Memuat alamat dari peta..."
+                    android:textSize="12sp"
+                    android:textColor="@color/simaju_text_secondary"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <!-- Products Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Rincian Produk"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/simaju_text_primary"
+                android:layout_marginBottom="6dp" />
+
+            <LinearLayout
+                android:id="@+id/containerConfirmItems"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Payment Method Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Metode Pembayaran"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/simaju_text_primary"
+                android:layout_marginBottom="6dp" />
+
+            <RadioGroup
+                android:id="@+id/rgPaymentMethod"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_input_field"
+                android:padding="10dp"
+                android:layout_marginBottom="8dp">
+
+                <RadioButton
+                    android:id="@+id/rbPaymentCash"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Cash (Bayar di Tempat / Toko)"
+                    android:textSize="13sp"
+                    android:textColor="@color/simaju_text_primary" />
+
+                <RadioButton
+                    android:id="@+id/rbPaymentTransfer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Transfer (TF Bank / E-Wallet)"
+                    android:textSize="13sp"
+                    android:textColor="@color/simaju_text_primary" />
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/tvTransferNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_badge_orange"
+                android:padding="10dp"
+                android:text="Pembayaran Transfer (TF): silakan konfirmasi bukti transfer kepada admin/owner toko setelah pesanan dibuat."
+                android:textSize="12sp"
+                android:textColor="@color/simaju_orange_text"
+                android:visibility="gone"
+                android:layout_marginBottom="8dp" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/simaju_input_stroke"
+        android:layout_marginVertical="10dp" />
+
+    <!-- Total Price -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Total Pembayaran"
+            android:textSize="14sp"
+            android:textColor="@color/simaju_text_secondary" />
+
+        <TextView
+            android:id="@+id/tvConfirmTotalPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Rp 0"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/simaju_green" />
+    </LinearLayout>
+
+    <!-- Action Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnConfirmCancel"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_selected"
+            app:backgroundTint="@null"
+            android:text="Batal"
+            android:textColor="@color/simaju_text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:layout_marginEnd="8dp" />
+
+        <Button
+            android:id="@+id/btnConfirmSubmit"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1.5"
+            android:background="@drawable/bg_primary_button"
+            app:backgroundTint="@null"
+            android:text="Konfirmasi Pesanan"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textAllCaps="false" />
+    </LinearLayout>
+
+</LinearLayout>

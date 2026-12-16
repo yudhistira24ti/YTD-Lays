@@ -136,7 +136,9 @@ class OwnerDashboardFragment : Fragment() {
                         card.findViewById<TextView>(R.id.tvOrderItemName).text = obj.optString("item_name", "Produk")
                         card.findViewById<TextView>(R.id.tvOrderCustomer).text = obj.optString("customer_email", "-")
                         val qty = obj.optInt("quantity", 1)
-                        card.findViewById<TextView>(R.id.tvOrderQtyAndDate).text = "Jumlah: $qty"
+                        val paymentMethod = obj.optString("payment_method", "").trim()
+                        card.findViewById<TextView>(R.id.tvOrderQtyAndDate).text =
+                            if (paymentMethod.isNotBlank()) "Jumlah: $qty • $paymentMethod" else "Jumlah: $qty"
                         card.findViewById<TextView>(R.id.tvOrderTotalPrice).text = ProductQrHelper.formatRupiah(price)
                         val tvBadge = card.findViewById<TextView>(R.id.tvOrderStatusBadge)
                         tvBadge.text = status.uppercase()

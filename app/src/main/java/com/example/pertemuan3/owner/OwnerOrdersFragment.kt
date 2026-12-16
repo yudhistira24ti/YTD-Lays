@@ -28,7 +28,8 @@ class OwnerOrdersFragment : Fragment() {
         val quantity: Int,
         val totalPrice: Double,
         val status: String,
-        val createdAt: String
+        val createdAt: String,
+        val paymentMethod: String = ""
     )
 
     private lateinit var swipeRefresh: SwipeRefreshLayout
@@ -133,8 +134,9 @@ class OwnerOrdersFragment : Fragment() {
                     val total = obj.optDouble("total_price", obj.optString("total_price", "0").toDoubleOrNull() ?: 0.0)
                     val status = obj.optString("status", "pending").lowercase()
                     val createdAt = obj.optString("created_at", "").take(10)
+                    val paymentMethod = obj.optString("payment_method", "").trim()
                     if (id.isNotBlank()) {
-                        allOrders.add(OrderItem(id, email, itemName, qty, total, status, createdAt))
+                        allOrders.add(OrderItem(id, email, itemName, qty, total, status, createdAt, paymentMethod))
                     }
                 }
                 renderOrders()
@@ -169,9 +171,12 @@ class OwnerOrdersFragment : Fragment() {
             val card = inflater.inflate(R.layout.item_order_card, containerOrders, false)
             card.findViewById<TextView>(R.id.tvOrderItemName).text = order.itemName
             card.findViewById<TextView>(R.id.tvOrderCustomer).text = "Pelanggan: ${order.customerEmail}"
-            card.findViewById<TextView>(R.id.tvOrderQtyAndDate).text =
-                if (order.createdAt.isNotBlank()) "Jumlah: ${order.quantity} • ${order.createdAt}"
-                else "Jumlah: ${order.quantity}"
+            val infoParts = buildList {
+                add("Jumlah: ${order.quantity}")
+                if (order.paymentMethod.isNotBlank()) add(order.paymentMethod)
+                if (order.createdAt.isNotBlank()) add(order.createdAt)
+            }
+            card.findViewById<TextView>(R.id.tvOrderQtyAndDate).text = infoParts.joinToString(" • ")
             card.findViewById<TextView>(R.id.tvOrderTotalPrice).text = ProductQrHelper.formatRupiah(order.totalPrice)
 
             val tvBadge: TextView = card.findViewById(R.id.tvOrderStatusBadge)

@@ -10,5 +10,8 @@ data class ProductModel(
     val rawPrice: Double = 0.0,
     val rawStock: Int = 0,
     val category: String = "Herbal",
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val description: String = "",
+    val benefits: String = "",
+    val usageInstructions: String = ""
 )

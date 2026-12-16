@@ -112,15 +112,77 @@ object SupabaseService {
     }
 
     // 2. PRODUCTS CRUD: Add Product
-    suspend fun addProduct(name: String, price: Double, stock: Int, category: String, imageUrl: String, onResult: (Boolean, String?) -> Unit) {
-        val body = JSONArray().put(JSONObject().apply {
-            put("name", name)
-            put("price", price)
-            put("stock", stock)
-            put("category", category)
-            put("image_url", imageUrl)
-        }).toString()
-        executeMutation("POST", "$SUPABASE_URL/rest/v1/products", body, onResult)
+    private suspend fun mutateProductWithOptionalDetails(
+        method: String,
+        url: String,
+        isArrayBody: Boolean,
+        name: String,
+        price: Double,
+        stock: Int,
+        category: String,
+        imageUrl: String,
+        description: String,
+        benefits: String,
+        usageInstructions: String,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        withContext(Dispatchers.IO) {
+            fun buildPayload(includeDetails: Boolean): String {
+                val obj = JSONObject().apply {
+                    put("name", name)
+                    put("price", price)
+                    put("stock", stock)
+                    put("category", category)
+                    put("image_url", imageUrl)
+                    if (includeDetails) {
+                        put("description", description)
+                        put("benefits", benefits)
+                        put("usage_instructions", usageInstructions)
+                    }
+                }
+                return if (isArrayBody) JSONArray().put(obj).toString() else obj.toString()
+            }
+
+            val hasDetails = description.isNotBlank() || benefits.isNotBlank() || usageInstructions.isNotBlank()
+            val (ok, err) = executeMutationSync(method, url, buildPayload(includeDetails = hasDetails))
+            if (!ok && hasDetails && err != null &&
+                (err.contains("description", ignoreCase = true) ||
+                    err.contains("benefits", ignoreCase = true) ||
+                    err.contains("usage_instructions", ignoreCase = true))
+            ) {
+                val (fallbackOk, fallbackErr) = executeMutationSync(method, url, buildPayload(includeDetails = false))
+                withContext(Dispatchers.Main) { onResult(fallbackOk, fallbackErr) }
+                return@withContext
+            }
+            withContext(Dispatchers.Main) { onResult(ok, err) }
+        }
+    }
+
+    suspend fun addProduct(
+        name: String,
+        price: Double,
+        stock: Int,
+        category: String,
+        imageUrl: String,
+        description: String = "",
+        benefits: String = "",
+        usageInstructions: String = "",
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        mutateProductWithOptionalDetails(
+            method = "POST",
+            url = "$SUPABASE_URL/rest/v1/products",
+            isArrayBody = true,
+            name = name,
+            price = price,
+            stock = stock,
+            category = category,
+            imageUrl = imageUrl,
+            description = description,
+            benefits = benefits,
+            usageInstructions = usageInstructions,
+            onResult = onResult
+        )
     }
 
     // 2B. PRODUCTS CRUD: Update Product
@@ -132,17 +194,26 @@ object SupabaseService {
         stock: Int,
         category: String,
         imageUrl: String = "",
+        description: String = "",
+        benefits: String = "",
+        usageInstructions: String = "",
         onResult: (Boolean, String?) -> Unit
     ) {
         val filter = buildFilter("id", id, "name", originalName)
-        val payload = JSONObject().apply {
-            put("name", name)
-            put("price", price)
-            put("stock", stock)
-            put("category", category)
-            put("image_url", imageUrl)
-        }.toString()
-        executeMutation("PATCH", "$SUPABASE_URL/rest/v1/products?$filter", payload, onResult)
+        mutateProductWithOptionalDetails(
+            method = "PATCH",
+            url = "$SUPABASE_URL/rest/v1/products?$filter",
+            isArrayBody = false,
+            name = name,
+            price = price,
+            stock = stock,
+            category = category,
+            imageUrl = imageUrl,
+            description = description,
+            benefits = benefits,
+            usageInstructions = usageInstructions,
+            onResult = onResult
+        )
     }
 
     // 2C. PRODUCTS CRUD: Delete Product
@@ -176,6 +247,39 @@ object SupabaseService {
     }
 
     // 3D. ORDERS CRUD: Add Order (with stock check & deduction)
+    private suspend fun insertOrderSync(
+        email: String,
+        itemName: String,
+        quantity: Int,
+        totalPrice: Double,
+        status: String,
+        paymentMethod: String
+    ): Pair<Boolean, String?> {
+        val payloadWithPayment = JSONArray().put(JSONObject().apply {
+            put("customer_email", email)
+            put("item_name", itemName)
+            put("quantity", quantity)
+            put("total_price", totalPrice)
+            put("status", status)
+            if (paymentMethod.isNotBlank()) {
+                put("payment_method", paymentMethod)
+            }
+        }).toString()
+        val (ok, err) = executeMutationSync("POST", "$SUPABASE_URL/rest/v1/orders", payloadWithPayment)
+        if (!ok && err != null && err.contains("payment_method", ignoreCase = true)) {
+            // Fallback if the orders table has not yet added the payment_method column
+            val fallbackPayload = JSONArray().put(JSONObject().apply {
+                put("customer_email", email)
+                put("item_name", itemName)
+                put("quantity", quantity)
+                put("total_price", totalPrice)
+                put("status", status)
+            }).toString()
+            return executeMutationSync("POST", "$SUPABASE_URL/rest/v1/orders", fallbackPayload)
+        }
+        return ok to err
+    }
+
     suspend fun addOrder(
         email: String,
         itemName: String,
@@ -183,6 +287,7 @@ object SupabaseService {
         status: String = "pending",
         quantity: Int = 1,
         productId: String? = null,
+        paymentMethod: String = "Cash",
         onResult: (Boolean, String?) -> Unit
     ) {
         withContext(Dispatchers.IO) {
@@ -192,14 +297,7 @@ object SupabaseService {
                 return@withContext
             }
 
-            val body = JSONArray().put(JSONObject().apply {
-                put("customer_email", email)
-                put("item_name", itemName)
-                put("quantity", quantity)
-                put("total_price", totalPrice)
-                put("status", status)
-            }).toString()
-            val (ok, err) = executeMutationSync("POST", "$SUPABASE_URL/rest/v1/orders", body)
+            val (ok, err) = insertOrderSync(email, itemName, quantity, totalPrice, status, paymentMethod)
             withContext(Dispatchers.Main) { onResult(ok, err) }
         }
     }
@@ -222,6 +320,7 @@ object SupabaseService {
     suspend fun checkoutCart(
         email: String,
         items: List<CheckoutItem>,
+        paymentMethod: String = "Cash",
         onResult: (Boolean, String?) -> Unit
     ) {
         if (items.isEmpty()) {
@@ -261,14 +360,14 @@ object SupabaseService {
                     return@withContext
                 }
 
-                val orderBody = JSONArray().put(JSONObject().apply {
-                    put("customer_email", email)
-                    put("item_name", item.productName)
-                    put("quantity", item.quantity)
-                    put("total_price", item.price * item.quantity)
-                    put("status", "pending")
-                }).toString()
-                val (orderOk, orderErr) = executeMutationSync("POST", "$SUPABASE_URL/rest/v1/orders", orderBody)
+                val (orderOk, orderErr) = insertOrderSync(
+                    email = email,
+                    itemName = item.productName,
+                    quantity = item.quantity,
+                    totalPrice = item.price * item.quantity,
+                    status = "pending",
+                    paymentMethod = paymentMethod
+                )
                 if (!orderOk) {
                     withContext(Dispatchers.Main) { onResult(false, orderErr ?: "Gagal membuat pesanan") }
                     return@withContext

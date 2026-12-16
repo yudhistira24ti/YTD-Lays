@@ -228,13 +228,18 @@
                     android:layout_marginBottom="12dp">
 
                     <LinearLayout
+                        android:id="@+id/tabManfaat"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
-                        android:gravity="center">
+                        android:gravity="center"
+                        android:paddingVertical="4dp"
+                        android:clickable="true"
+                        android:focusable="true">
 
                         <TextView
+                            android:id="@+id/tvTabManfaat"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Manfaat"
@@ -245,29 +250,42 @@
 
                         <!-- Green underline for active tab -->
                         <View
+                            android:id="@+id/indicatorManfaat"
                             android:layout_width="60dp"
                             android:layout_height="3dp"
                             android:background="@color/simaju_green" />
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/tabCaraPakai"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
-                        android:gravity="center">
+                        android:gravity="center"
+                        android:paddingVertical="4dp"
+                        android:clickable="true"
+                        android:focusable="true">
 
                         <TextView
+                            android:id="@+id/tvTabCaraPakai"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Cara Pakai"
                             android:textSize="15sp"
                             android:textColor="@color/simaju_text_secondary"
                             android:paddingBottom="6dp" />
+
+                        <View
+                            android:id="@+id/indicatorCaraPakai"
+                            android:layout_width="60dp"
+                            android:layout_height="3dp"
+                            android:background="@color/simaju_green"
+                            android:visibility="invisible" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Manfaat Content Card -->
+                <!-- Tab Content Card (Manfaat / Cara Pakai) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -277,30 +295,13 @@
                     android:layout_marginBottom="20dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/tvTabContent"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="• Meningkatkan stamina &amp; kekebalan tubuh secara alami"
+                        android:text="• Meningkatkan stamina &amp; kekebalan tubuh secara alami\n• Membantu proses pemulihan luka dan peradangan\n• Menjadi pemanis alami sehat alternatif pengganti gula tebu"
                         android:textSize="13sp"
                         android:textColor="@color/simaju_text_primary"
-                        android:layout_marginBottom="8dp"
-                        android:lineSpacingExtra="2dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="• Membantu proses pemulihan luka dan peradangan"
-                        android:textSize="13sp"
-                        android:textColor="@color/simaju_text_primary"
-                        android:layout_marginBottom="8dp"
-                        android:lineSpacingExtra="2dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="• Menjadi pemanis alami sehat alternatif pengganti gula tebu"
-                        android:textSize="13sp"
-                        android:textColor="@color/simaju_text_primary"
-                        android:lineSpacingExtra="2dp" />
+                        android:lineSpacingExtra="4dp" />
                 </LinearLayout>
 
                 <!-- Jumlah Pembelian Row -->
@@ -333,8 +334,15 @@
                             android:id="@+id/btnMinus"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:padding="0dp"
+                            android:gravity="center"
                             android:background="@android:color/transparent"
-                            android:text="-"
+                            app:backgroundTint="@null"
+                            android:text="−"
                             android:textSize="18sp"
                             android:textStyle="bold"
                             android:textColor="@color/simaju_text_primary" />
@@ -353,7 +361,14 @@
                             android:id="@+id/btnPlus"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:padding="0dp"
+                            android:gravity="center"
                             android:background="@android:color/transparent"
+                            app:backgroundTint="@null"
                             android:text="+"
                             android:textSize="18sp"
                             android:textStyle="bold"

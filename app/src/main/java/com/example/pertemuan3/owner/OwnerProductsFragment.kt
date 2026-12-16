@@ -48,7 +48,10 @@ class OwnerProductsFragment : Fragment() {
         val price: Double,
         val stock: Int,
         val imageUri: String?,
-        val synced: Boolean = true
+        val synced: Boolean = true,
+        val description: String = "",
+        val benefits: String = "",
+        val usageInstructions: String = ""
     )
 
     private lateinit var containerOwnerProducts: LinearLayout
@@ -176,6 +179,9 @@ class OwnerProductsFragment : Fragment() {
         val etPrice: EditText = dialogView.findViewById(R.id.etDialogProductPrice)
         val etStock: EditText = dialogView.findViewById(R.id.etDialogProductStock)
         val etImageUrl: EditText = dialogView.findViewById(R.id.etDialogProductImageUrl)
+        val etDescription: EditText = dialogView.findViewById(R.id.etDialogProductDescription)
+        val etBenefits: EditText = dialogView.findViewById(R.id.etDialogProductBenefits)
+        val etUsage: EditText = dialogView.findViewById(R.id.etDialogProductUsage)
         val ivPreview: ImageView = dialogView.findViewById(R.id.ivDialogProductPreview)
         val tvFileName: TextView = dialogView.findViewById(R.id.tvDialogSelectedFileName)
         val btnTakePhoto: Button = dialogView.findViewById(R.id.btnDialogTakePhoto)
@@ -204,6 +210,9 @@ class OwnerProductsFragment : Fragment() {
             if (!editingItem.imageUri.isNullOrBlank()) {
                 etImageUrl.setText(editingItem.imageUri)
             }
+            etDescription.setText(editingItem.description)
+            etBenefits.setText(editingItem.benefits)
+            etUsage.setText(editingItem.usageInstructions)
 
             val catIndex = categoriesList.indexOfFirst { it.equals(editingItem.category, ignoreCase = true) }
             if (catIndex >= 0) {
@@ -270,6 +279,9 @@ class OwnerProductsFragment : Fragment() {
 
             val typedImageUrl = etImageUrl.text.toString().trim()
             val imageUriString = typedImageUrl.ifEmpty { activeImageUri?.toString().orEmpty() }
+            val description = etDescription.text.toString().trim()
+            val benefits = etBenefits.text.toString().trim()
+            val usage = etUsage.text.toString().trim()
             btnSubmit.isEnabled = false
             btnSubmit.text = "Menyimpan..."
 
@@ -282,7 +294,10 @@ class OwnerProductsFragment : Fragment() {
                         price = price,
                         stock = stock,
                         category = category,
-                        imageUrl = imageUriString
+                        imageUrl = imageUriString,
+                        description = description,
+                        benefits = benefits,
+                        usageInstructions = usage
                     ) { success, errorMsg ->
                         if (!isAdded) return@updateProduct
                         saveProductImageUri(editingItem.name, null)
@@ -291,7 +306,13 @@ class OwnerProductsFragment : Fragment() {
                         }
                         updateProductLocal(
                             originalName = editingItem.name,
-                            updated = ProductItem(editingItem.id, name, category, price, stock, imageUriString, synced = success)
+                            updated = ProductItem(
+                                editingItem.id, name, category, price, stock, imageUriString,
+                                synced = success,
+                                description = description,
+                                benefits = benefits,
+                                usageInstructions = usage
+                            )
                         )
                         if (success) {
                             Toast.makeText(requireContext(), "Produk '$name' berhasil diperbarui", Toast.LENGTH_SHORT).show()
@@ -305,13 +326,28 @@ class OwnerProductsFragment : Fragment() {
                 }
             } else {
                 lifecycleScope.launch {
-                    SupabaseService.addProduct(name, price, stock, category, imageUriString) { success, errorMsg ->
+                    SupabaseService.addProduct(
+                        name = name,
+                        price = price,
+                        stock = stock,
+                        category = category,
+                        imageUrl = imageUriString,
+                        description = description,
+                        benefits = benefits,
+                        usageInstructions = usage
+                    ) { success, errorMsg ->
                         if (!isAdded) return@addProduct
                         if (imageUriString.isNotEmpty()) {
                             saveProductImageUri(name, imageUriString)
                         }
                         saveProductLocally(
-                            ProductItem(null, name, category, price, stock, imageUriString, synced = success)
+                            ProductItem(
+                                null, name, category, price, stock, imageUriString,
+                                synced = success,
+                                description = description,
+                                benefits = benefits,
+                                usageInstructions = usage
+                            )
                         )
                         if (success) {
                             Toast.makeText(requireContext(), "Produk '$name' berhasil ditambahkan", Toast.LENGTH_SHORT).show()
@@ -417,8 +453,11 @@ class OwnerProductsFragment : Fragment() {
                         val stock = obj.optInt("stock", obj.optString("stock", "0").toIntOrNull() ?: 0)
                         val remoteImg = obj.optString("image_url", "").takeIf { it != "null" && it.isNotBlank() }
                         val imageUri = remoteImg ?: getProductImageUri(name)
+                        val desc = obj.optString("description", "").takeIf { it != "null" }?.trim().orEmpty()
+                        val benefits = obj.optString("benefits", "").takeIf { it != "null" }?.trim().orEmpty()
+                        val usage = obj.optString("usage_instructions", "").takeIf { it != "null" }?.trim().orEmpty()
 
-                        merged.add(ProductItem(id, name, cat, price, stock, imageUri, synced = true))
+                        merged.add(ProductItem(id, name, cat, price, stock, imageUri, synced = true, description = desc, benefits = benefits, usageInstructions = usage))
                         loadedNames.add(name)
                     }
 
@@ -642,7 +681,10 @@ class OwnerProductsFragment : Fragment() {
                             price = parsePrice(obj.optString("price", "0")),
                             stock = obj.optString("stock", "0").toDoubleOrNull()?.toInt() ?: 0,
                             imageUri = img.takeIf { it.isNotBlank() },
-                            synced = obj.optBoolean("synced", false)
+                            synced = obj.optBoolean("synced", false),
+                            description = obj.optString("description", ""),
+                            benefits = obj.optString("benefits", ""),
+                            usageInstructions = obj.optString("usageInstructions", "")
                         )
                     )
                 }
@@ -664,6 +706,9 @@ class OwnerProductsFragment : Fragment() {
                 put("stock", item.stock.toString())
                 put("imageUri", item.imageUri ?: "")
                 put("synced", item.synced)
+                put("description", item.description)
+                put("benefits", item.benefits)
+                put("usageInstructions", item.usageInstructions)
             })
         }
         prefs.edit().putString("local_products_json", array.toString()).apply()

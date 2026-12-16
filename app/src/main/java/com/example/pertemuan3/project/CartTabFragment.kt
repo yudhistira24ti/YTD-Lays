@@ -145,33 +145,55 @@ class CartTabFragment : Fragment() {
             Toast.makeText(requireContext(), "Keranjang masih kosong", Toast.LENGTH_SHORT).show()
             return
         }
-        val email = ProductQrHelper.getCurrentUserEmail(requireContext())
-        val checkoutList = cartItems.map {
-            SupabaseService.CheckoutItem(
+
+        val confirmItems = cartItems.map {
+            OrderConfirmationHelper.ConfirmItem(
                 cartItemId = it.id,
                 productId = it.productId,
                 productName = it.productName,
-                price = it.price,
+                unitPrice = it.price,
                 quantity = it.quantity
             )
         }
 
-        btnCheckout.isEnabled = false
-        btnCheckout.text = "Memproses Checkout..."
-        pbLoading.visibility = View.VISIBLE
+        OrderConfirmationHelper.show(
+            context = requireContext(),
+            scope = viewLifecycleOwner.lifecycleScope,
+            items = confirmItems
+        ) { updatedItems, paymentMethod ->
+            if (!isAdded) return@show
+            val email = ProductQrHelper.getCurrentUserEmail(requireContext())
+            val checkoutList = updatedItems.map {
+                SupabaseService.CheckoutItem(
+                    cartItemId = it.cartItemId,
+                    productId = it.productId,
+                    productName = it.productName,
+                    price = it.unitPrice,
+                    quantity = it.quantity
+                )
+            }
 
-        lifecycleScope.launch {
-            SupabaseService.checkoutCart(email, checkoutList) { success, error ->
-                if (!isAdded) return@checkoutCart
-                pbLoading.visibility = View.GONE
-                btnCheckout.isEnabled = true
-                btnCheckout.text = "Checkout Sekarang"
+            btnCheckout.isEnabled = false
+            btnCheckout.text = "Memproses Checkout..."
+            pbLoading.visibility = View.VISIBLE
 
-                if (success) {
-                    Toast.makeText(requireContext(), "Checkout berhasil! Pesanan berstatus Pending.", Toast.LENGTH_LONG).show()
-                    loadCart()
-                } else {
-                    Toast.makeText(requireContext(), error ?: "Checkout gagal", Toast.LENGTH_LONG).show()
+            lifecycleScope.launch {
+                SupabaseService.checkoutCart(email, checkoutList, paymentMethod) { success, error ->
+                    if (!isAdded) return@checkoutCart
+                    pbLoading.visibility = View.GONE
+                    btnCheckout.isEnabled = true
+                    btnCheckout.text = "Checkout Sekarang"
+
+                    if (success) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Checkout berhasil! Pesanan berstatus Pending ($paymentMethod).",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        loadCart()
+                    } else {
+                        Toast.makeText(requireContext(), error ?: "Checkout gagal", Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }
