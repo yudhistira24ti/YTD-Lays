@@ -123,7 +123,7 @@ class CatalogTabFragment : Fragment() {
                             name = name,
                             price = ProductQrHelper.formatRupiah(rawPrice),
                             stock = rawStock.toString(),
-                            imageRes = R.drawable.images,
+                            imageRes = ProductQrHelper.resolveProductDrawable(name, category),
                             id = id,
                             rawPrice = rawPrice,
                             rawStock = rawStock,

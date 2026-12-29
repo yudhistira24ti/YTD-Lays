@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/homeNestedScrollView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -18,9 +19,11 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:layout_marginBottom="16dp">
 
-            <!-- Avatar Y -->
+            <!-- Avatar Initial -->
             <FrameLayout
                 android:layout_width="44dp"
                 android:layout_height="44dp"
@@ -28,6 +31,7 @@
                 android:layout_marginEnd="12dp">
 
                 <TextView
+                    android:id="@+id/tvHomeAvatarInitial"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:text="Y"
@@ -45,6 +49,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvHomeGreetingTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Selamat pagi,"
@@ -52,6 +57,7 @@
                     android:textColor="@color/simaju_text_secondary" />
 
                 <TextView
+                    android:id="@+id/tvHomeUserName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Halo, Yudhis 👋"
@@ -60,19 +66,46 @@
                     android:textColor="@color/simaju_text_primary" />
             </LinearLayout>
 
-            <!-- Notification Bell -->
+            <!-- Notification Bell + Red Unread Badge -->
             <FrameLayout
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/bg_tab_selected"
-                android:padding="8dp">
+                android:id="@+id/btnHomeNotification"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:clickable="true"
+                android:focusable="true">
 
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@android:drawable/ic_popup_reminder"
-                    app:tint="@color/simaju_text_primary"
-                    android:contentDescription="Notifikasi" />
+                <FrameLayout
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_tab_selected"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@android:drawable/ic_popup_reminder"
+                        app:tint="@color/simaju_text_primary"
+                        android:contentDescription="Notifikasi" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvNotificationBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="18dp"
+                    android:minWidth="18dp"
+                    android:layout_gravity="top|end"
+                    android:background="@drawable/bg_notif_badge"
+                    android:gravity="center"
+                    android:paddingHorizontal="4dp"
+                    android:text="1"
+                    android:textColor="@color/white"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
 
@@ -99,21 +132,35 @@
                     android:layout_height="20dp"
                     android:src="@android:drawable/ic_menu_search"
                     app:tint="@color/simaju_text_secondary"
-                    android:layout_marginEnd="12dp"
+                    android:layout_marginEnd="10dp"
                     android:contentDescription="Search" />
 
                 <EditText
-                    android:layout_width="match_parent"
+                    android:id="@+id/etSearchHome"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:layout_weight="1"
                     android:background="@android:color/transparent"
                     android:hint="Cari produk herbal..."
                     android:textSize="14sp"
                     android:textColor="@color/simaju_text_primary"
                     android:textColorHint="@color/simaju_text_secondary"
-                    android:focusable="false"
-                    android:clickable="true"
                     android:importantForAutofill="no"
+                    android:imeOptions="actionSearch"
+                    android:singleLine="true"
                     android:inputType="text" />
+
+                <ImageView
+                    android:id="@+id/ivClearSearchHome"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/simaju_text_secondary"
+                    android:padding="2dp"
+                    android:visibility="gone"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Hapus pencarian" />
             </LinearLayout>
 
             <FrameLayout
@@ -137,9 +184,13 @@
 
         <!-- Promo Banner Card -->
         <FrameLayout
+            android:id="@+id/cardPromoBanner"
             android:layout_width="match_parent"
             android:layout_height="140dp"
             android:background="@drawable/bg_input_field"
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:layout_marginBottom="16dp">
 
             <ImageView
@@ -186,7 +237,7 @@
             </LinearLayout>
         </FrameLayout>
 
-        <!-- Categories Horizontal Chips -->
+        <!-- Categories Horizontal Chips (Dynamic from Supabase) -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -194,11 +245,11 @@
             android:layout_marginBottom="16dp">
 
             <LinearLayout
+                android:id="@+id/containerHomeCategories"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <!-- Chip 1: Semua -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"
@@ -210,44 +261,6 @@
                     android:gravity="center"
                     android:paddingHorizontal="20dp"
                     android:layout_marginEnd="8dp" />
-
-                <!-- Chip 2: Madu -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_tab_selected"
-                    android:text="Madu"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/simaju_text_primary"
-                    android:gravity="center"
-                    android:paddingHorizontal="20dp"
-                    android:layout_marginEnd="8dp" />
-
-                <!-- Chip 3: Minuman -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_tab_selected"
-                    android:text="Minuman"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/simaju_text_primary"
-                    android:gravity="center"
-                    android:paddingHorizontal="20dp"
-                    android:layout_marginEnd="8dp" />
-
-                <!-- Chip 4: Suplemen -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_tab_selected"
-                    android:text="Suplemen"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/simaju_text_primary"
-                    android:gravity="center"
-                    android:paddingHorizontal="20dp" />
             </LinearLayout>
         </HorizontalScrollView>
 
@@ -259,7 +272,7 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:padding="16dp"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="20dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -314,5 +327,103 @@
                 android:paddingVertical="8dp" />
         </LinearLayout>
 
+        <!-- Featured / Recommended Products Section -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvHomeProductsTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Produk Pilihan Untukmu"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/simaju_text_primary" />
+
+                <TextView
+                    android:id="@+id/tvHomeProductsSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Produk herbal HPAI berkualitas siap dipesan"
+                    android:textSize="12sp"
+                    android:textColor="@color/simaju_text_secondary"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvSeeAllCatalog"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lihat Semua →"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/simaju_green"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="6dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/pbHomeProductsLoading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginVertical="16dp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/layoutHomeProductsStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/bg_tab_selected"
+            android:padding="20dp"
+            android:layout_marginBottom="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvHomeProductsStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Belum ada produk tersedia."
+                android:textSize="13sp"
+                android:textColor="@color/simaju_text_secondary"
+                android:gravity="center"
+                android:layout_marginBottom="10dp" />
+
+            <Button
+                android:id="@+id/btnRetryHomeProducts"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_primary_button"
+                app:backgroundTint="@null"
+                android:text="Muat Ulang"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textAllCaps="false"
+                android:paddingHorizontal="18dp" />
+        </LinearLayout>
+
+        <!-- Grid Produk Toko di Beranda -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHomeProducts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never" />
+
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

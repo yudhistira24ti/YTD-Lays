@@ -41,7 +41,7 @@ class ProductAdapter(private val productList: List<ProductModel>) :
                 .load(url)
                 .placeholder(product.imageRes)
                 .error(product.imageRes)
-                .centerCrop()
+                .fitCenter()
                 .into(holder.ivProduct)
         } else {
             holder.ivProduct.setImageResource(product.imageRes)

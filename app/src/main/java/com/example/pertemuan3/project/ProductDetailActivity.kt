@@ -137,7 +137,7 @@ class ProductDetailActivity : AppCompatActivity() {
                 .load(validUrl)
                 .placeholder(fallbackImageRes)
                 .error(fallbackImageRes)
-                .centerCrop()
+                .fitCenter()
                 .into(ivProductImage)
         } else {
             ivProductImage.setImageResource(fallbackImageRes)

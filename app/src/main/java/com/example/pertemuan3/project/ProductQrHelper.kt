@@ -71,11 +71,11 @@ object ProductQrHelper {
                             val description = obj.optString("description", "").takeIf { it != "null" }?.trim().orEmpty()
                             val benefits = obj.optString("benefits", "").takeIf { it != "null" }?.trim().orEmpty()
                             val usage = obj.optString("usage_instructions", "").takeIf { it != "null" }?.trim().orEmpty()
-                            val model = ProductModel(
+                        val model = ProductModel(
                                 name = name,
                                 price = formatRupiah(rawPrice),
                                 stock = stock.toString(),
-                                imageRes = R.drawable.images,
+                                imageRes = resolveProductDrawable(name, category),
                                 id = id,
                                 rawPrice = rawPrice,
                                 rawStock = stock,
@@ -112,6 +112,20 @@ object ProductQrHelper {
             putExtra("product_usage", product.usageInstructions)
         }
         context.startActivity(intent)
+    }
+
+    fun resolveProductDrawable(name: String, category: String = ""): Int {
+        val text = "${name.lowercase()} ${category.lowercase()}"
+        return when {
+            text.contains("etta") || text.contains("goat") || text.contains("susu") || text.contains("egm") ->
+                R.drawable.images_susu
+            text.contains("coffee") || text.contains("kopi") || text.contains("sevel") || text.contains("coklat") || text.contains("teh") || text.contains("minuman") ->
+                R.drawable.images_kopi
+            text.contains("minyak") || text.contains("mhs") || text.contains("sinergi") || text.contains("zaitun") || text.contains("pasta") || text.contains("sabun") || text.contains("perawatan") ->
+                R.drawable.images_minyak
+            else ->
+                R.drawable.images
+        }
     }
 
     fun formatRupiah(price: Double): String {

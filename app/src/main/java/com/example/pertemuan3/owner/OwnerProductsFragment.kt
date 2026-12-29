@@ -29,6 +29,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.pertemuan3.R
+import com.example.pertemuan3.project.ProductQrHelper
 import com.example.pertemuan3.service.SupabaseService
 import com.google.zxing.BarcodeFormat
 import com.journeyapps.barcodescanner.BarcodeEncoder
@@ -550,7 +551,11 @@ class OwnerProductsFragment : Fragment() {
                 }
             }
 
-            bindCardThumbnail(ivThumb, item.imageUri)
+            bindCardThumbnail(
+                ivThumb,
+                item.imageUri,
+                ProductQrHelper.resolveProductDrawable(item.name, item.category)
+            )
 
             btnQr.setOnClickListener { showProductQrDialog(item) }
             btnEdit.setOnClickListener { showProductDialog(editingItem = item) }
@@ -629,18 +634,23 @@ class OwnerProductsFragment : Fragment() {
         labelView.text = uri.lastPathSegment ?: uri.toString()
     }
 
-    private fun bindCardThumbnail(imageView: ImageView, uriString: String?) {
+    private fun bindCardThumbnail(
+        imageView: ImageView,
+        uriString: String?,
+        fallbackRes: Int = R.drawable.images
+    ) {
         if (!uriString.isNullOrBlank()) {
-            imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+            imageView.scaleType = ImageView.ScaleType.FIT_CENTER
             Glide.with(this)
                 .load(uriString)
-                .placeholder(R.drawable.images)
-                .error(R.drawable.images)
+                .placeholder(fallbackRes)
+                .error(fallbackRes)
+                .fitCenter()
                 .into(imageView)
             return
         }
         imageView.scaleType = ImageView.ScaleType.CENTER_INSIDE
-        imageView.setImageResource(R.drawable.images)
+        imageView.setImageResource(fallbackRes)
     }
 
     private fun parsePrice(raw: String?): Double {
